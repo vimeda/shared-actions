@@ -52,7 +52,7 @@ locals {
 
   claims = {
     for manifest in local.manifests_array :
-    "${yamldecode(manifest).kind}/${try(coalesce(yamldecode(manifest).metadata.namespace), "")}/${yamldecode(manifest).metadata.name}" => manifest
+    "${yamldecode(manifest).kind}/${coalesce(try(yamldecode(manifest).metadata.namespace, null), "default")}/${yamldecode(manifest).metadata.name}" => manifest
   }
 }
 
