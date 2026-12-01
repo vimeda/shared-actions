@@ -26,7 +26,7 @@ jobs:
         with:
           repository: vimeda/shared-actions
           path: ./scripts
-          ref: feature/shared-crossplane
+          ref: crossplane-prod
       -
         name: Checkout service
         uses: actions/checkout@v4
