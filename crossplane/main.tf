@@ -49,20 +49,19 @@ locals {
       for _, manifest in doc.manifests : manifest
     ]
   ])
+}
 
-  claims = {
-    for manifest in local.manifests_array :
-    "${yamldecode(manifest).kind}/${coalesce(try(yamldecode(manifest).metadata.namespace, null), "default")}/${yamldecode(manifest).metadata.name}" => manifest
+resource "kubectl_manifest" "apply" {
+  depends_on = [data.kubectl_file_documents.claims]
+  for_each   = toset(local.manifests_array)
+  yaml_body  = each.value
+  lifecycle {
+    create_before_destroy = true
   }
 }
 
-resource "kubectl_manifest" "claim" {
-  for_each  = local.claims
-  yaml_body = each.value
-}
-
 removed {
-  from = kubectl_manifest.apply
+  from = kubectl_manifest.claim
 
   lifecycle {
     destroy = false
